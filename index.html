@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Um Pedido Especial para Rebeca</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #faf9f7;
+            padding: 1rem;
+        }
+        
+        .container {
+            max-width: 28rem;
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* Kawaii Character */
+        .character-container {
+            position: relative;
+            width: 8rem;
+            height: 8rem;
+            margin: 0 auto 2rem;
+        }
+        
+        .character-body {
+            position: absolute;
+            inset: 0;
+            background: white;
+            border-radius: 2.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .face {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .eyes {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .eye {
+            width: 0.5rem;
+            height: 0.5rem;
+            background-color: #4d4d4d;
+            border-radius: 50%;
+        }
+        
+        .mouth {
+            width: 2rem;
+            height: 0.75rem;
+            border-bottom: 2px solid #4d4d4d;
+            border-radius: 0 0 50% 50%;
+        }
+        
+        .blush-left {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 0.75rem;
+            background-color: rgba(240, 171, 152, 0.3);
+            border-radius: 50%;
+        }
+        
+        .blush-right {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 0.75rem;
+            background-color: rgba(240, 171, 152, 0.3);
+            border-radius: 50%;
+        }
+        
+        .character-shadow {
+            position: absolute;
+            bottom: -0.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6rem;
+            height: 0.75rem;
+            background-color: rgba(0, 0, 0, 0.05);
+            border-radius: 50%;
+            filter: blur(4px);
+        }
+        
+        /* Question */
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 500;
+            color: #4d4d4d;
+            margin-bottom: 2rem;
+            line-height: 1.4;
+        }
+        
+        /* Buttons */
+        .buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            position: relative;
+            min-height: 5rem;
+        }
+        
+        button {
+            font-family: inherit;
+            font-size: 1.125rem;
+            font-weight: 500;
+            padding: 1.5rem 3rem;
+            border: none;
+            border-radius: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease-out;
+        }
+        
+        #yes-btn {
+            background-color: #8dd4c7;
+            color: #4d4d4d;
+            position: relative;
+            z-index: 1;
+        }
+        
+        #yes-btn:hover {
+            background-color: #7bc4b7;
+            transform: scale(1.05);
+        }
+        
+        /* Changed to position: relative with z-index: 0 so both buttons are visible initially */
+        #no-btn {
+            background-color: #f0ab98;
+            color: white;
+            border: none;
+            position: relative;
+            z-index: 0;
+        }
+
+        .hint {
+            margin-top: 1.5rem;
+            font-size: 0.875rem;
+            color: #808080;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-in forwards;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Success Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #faf9f7;
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            max-width: 28rem;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .character-bounce {
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .modal h1 {
+            font-size: 2.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .modal p {
+            font-size: 1.125rem;
+            color: #808080;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .hearts-container {
+            position: relative;
+            height: 8rem;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: floatUp 3s ease-in-out infinite;
+            opacity: 0;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-120px) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            button {
+                font-size: 1rem;
+                padding: 1.25rem 2.5rem;
+            }
+            
+            .modal h1 {
+                font-size: 1.875rem;
+            }
+            
+            .modal p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Content -->
+    <div class="container" id="main-content">
+        <!-- Kawaii Character -->
+        <div class="character-container">
+            <div class="character-body">
+                <div class="face">
+                    <div class="eyes">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                    <div class="mouth"></div>
+                    <div class="blush-left"></div>
+                    <div class="blush-right"></div>
+                </div>
+            </div>
+            <div class="character-shadow"></div>
+        </div>
+        
+        <!-- Question -->
+        <h1>Rebeca você aceita namorar cmg? !!</h1>
+        
+        <!-- Buttons -->
+        <div class="buttons">
+            <button id="yes-btn" onclick="handleYes()">Sim</button>
+            <button id="no-btn" onmouseenter="handleNoHover()" ontouchstart="handleNoHover()">Não</button>
+        </div>
+        
+        <p class="hint" id="hint" style="display: none;">pq vc tentou apertar no "Não" 😭</p>
+    </div>
+    
+    <!-- Success Modal -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <div class="character-container character-bounce">
+                <div class="character-body">
+                    <div class="face">
+                        <div class="eyes">
+                            <div class="eye"></div>
+                            <div class="eye"></div>
+                        </div>
+                        <div class="mouth"></div>
+                        <div class="blush-left"></div>
+                        <div class="blush-right"></div>
+                    </div>
+                </div>
+                <div class="character-shadow"></div>
+            </div>
+            
+            <h1>Oba!</h1>
+            <p>Eu sabia que você sentia o mesmo, Rebeca! Isso me deixa tão feliz!
+                Eu te amo MUITOOOOO minha princessa 💕
+            </p>
+            
+            <div class="hearts-container" id="hearts-container"></div>
+        </div>
+    </div>
+
+    <script>
+        let noAttempts = 0;
+        let noPosition = { x: 0, y: 0 };
+        
+        function handleYes() {
+            const modal = document.getElementById('success-modal');
+            const heartsContainer = document.getElementById('hearts-container');
+            
+            modal.classList.add('active');
+            
+            // Create floating hearts
+            for (let i = 0; i < 6; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = '♥';
+                heart.style.left = (20 + i * 12) + '%';
+                heart.style.animationDelay = (i * 0.3) + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+        
+        function handleNoHover() {
+            const noBtn = document.getElementById('no-btn');
+            
+            noBtn.style.position = 'absolute';
+            
+            const newX = (Math.random() - 0.5) * 300;
+            const newY = (Math.random() - 0.5) * 200;
+            noPosition = { x: newX, y: newY };
+            
+            noBtn.style.transform = `translate(${noPosition.x}px, ${noPosition.y}px)`;
+            noBtn.style.transition = 'transform 0.3s ease-out';
+            noBtn.style.zIndex = '10';
+            
+            noAttempts++;
+            
+            // Show hint after 2 attempts
+            if (noAttempts > 2) {
+                const hint = document.getElementById('hint');
+                hint.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
